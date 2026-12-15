@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>15 分鐘倒數</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html,body{margin:0;padding:0;height:100%;background:#000000;color:#ffffff;font-family:Arial,Helvetica,sans-serif;overflow:hidden}
+#t{position:absolute;left:0;right:0;top:25%;text-align:center;font-weight:bold;font-size:160px;line-height:1;white-space:nowrap;color:#ffffff}
+#bar{position:absolute;left:0;right:0;bottom:16px;text-align:center}
+button{font-size:20px;padding:12px 26px;margin:0 8px;border:0;border-radius:8px;background:#333333;color:#cccccc}
+#nojs{position:absolute;left:0;right:0;bottom:80px;text-align:center;color:#ff3b30;font-size:18px}
+</style>
+</head>
+<body bgcolor="#000000" text="#ffffff">
+<div id="t">15:00</div>
+<div id="nojs">若點了沒反應：請用瀏覽器開啟並開啟 JavaScript</div>
+<div id="bar"><button id="b1">開始</button><button id="b2">重設</button></div>
+<script>
+(function(){
+  var TOTAL = 15 * 60 * 1000;
+  var remaining = TOTAL, running = false, endAt = 0, timer = null;
+  var el = document.getElementById("t");
+  var b1 = document.getElementById("b1");
+  var b2 = document.getElementById("b2");
+  document.getElementById("nojs").style.display = "none";
+
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+
+  function render(){
+    var s = Math.ceil(remaining / 1000);
+    var a = Math.abs(s);
+    el.innerHTML = (s < 0 ? "-" : "") + pad(Math.floor(a / 60)) + ":" + pad(a % 60);
+    el.style.color = s <= 60 ? "#ff3b30" : (s <= 180 ? "#ffb000" : "#ffffff");
+  }
+
+  function fit(){
+    var w = window.innerWidth || document.documentElement.clientWidth;
+    var h = window.innerHeight || document.documentElement.clientHeight;
+    var fs = Math.min(w / 3.3, h * 0.6);
+    el.style.fontSize = fs + "px";
+    el.style.top = (h * 0.45 - fs / 2) + "px";
+  }
+
+  function tick(){
+    remaining = endAt - new Date().getTime();
+    render();
+  }
+
+  function start(){
+    endAt = new Date().getTime() + remaining;
+    timer = setInterval(tick, 200);
+    running = true;
+    b1.innerHTML = "暫停";
+  }
+
+  function pause(){
+    clearInterval(timer);
+    running = false;
+    b1.innerHTML = "繼續";
+  }
+
+  function toggle(){ if (running) { pause(); } else { start(); } }
+
+  function reset(){
+    clearInterval(timer);
+    running = false;
+    remaining = TOTAL;
+    b1.innerHTML = "開始";
+    render();
+  }
+
+  el.onclick = toggle;
+  b1.onclick = toggle;
+  b2.onclick = reset;
+  window.onresize = fit;
+  fit();
+  render();
+})();
+</script>
+</body>
+</html>
